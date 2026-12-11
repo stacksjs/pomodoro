@@ -21,7 +21,20 @@ function commitDuration(field, raw, min, max, fallback) {
   dispatchAction({ type: 'updateSettings', patch: { [field]: parsed } })
 }
 
+function commitAllDurations() {
+  const current = settings()
+  dispatchAction({
+    type: 'updateSettings',
+    patch: {
+      standardTimer: clampInt(focusInput(), current.standardTimer, 1, 120),
+      shortBreak: clampInt(shortInput(), current.shortBreak, 1, 60),
+      longBreak: clampInt(longInput(), current.longBreak, 1, 60),
+    },
+  })
+}
+
 function closeWindow() {
+  commitAllDurations()
   globalThis.craft?.desktop?.closeWindow?.().catch(() => {})
 }
 
@@ -73,9 +86,9 @@ onMount(() => {
           <TextInput
             class="w-full"
             :value="focusInput()"
-            @change="focusInput.set($event.nativeEvent.text)"
+            @input="focusInput.set($event.nativeEvent.text)"
             @blur="commitDuration('standardTimer', focusInput(), 1, 120, settings().standardTimer)"
-            @submitEditing="commitDuration('standardTimer', focusInput(), 1, 120, settings().standardTimer)"
+            @submit="commitDuration('standardTimer', $event.nativeEvent.text ?? focusInput(), 1, 120, settings().standardTimer)"
             testID="input-focus-minutes"
             accessibilityLabel="Focus duration in minutes"
           />
@@ -89,9 +102,9 @@ onMount(() => {
           <TextInput
             class="w-full"
             :value="shortInput()"
-            @change="shortInput.set($event.nativeEvent.text)"
+            @input="shortInput.set($event.nativeEvent.text)"
             @blur="commitDuration('shortBreak', shortInput(), 1, 60, settings().shortBreak)"
-            @submitEditing="commitDuration('shortBreak', shortInput(), 1, 60, settings().shortBreak)"
+            @submit="commitDuration('shortBreak', $event.nativeEvent.text ?? shortInput(), 1, 60, settings().shortBreak)"
             testID="input-short-minutes"
             accessibilityLabel="Short break duration in minutes"
           />
@@ -105,9 +118,9 @@ onMount(() => {
           <TextInput
             class="w-full"
             :value="longInput()"
-            @change="longInput.set($event.nativeEvent.text)"
+            @input="longInput.set($event.nativeEvent.text)"
             @blur="commitDuration('longBreak', longInput(), 1, 60, settings().longBreak)"
-            @submitEditing="commitDuration('longBreak', longInput(), 1, 60, settings().longBreak)"
+            @submit="commitDuration('longBreak', $event.nativeEvent.text ?? longInput(), 1, 60, settings().longBreak)"
             testID="input-long-minutes"
             accessibilityLabel="Long break duration in minutes"
           />
