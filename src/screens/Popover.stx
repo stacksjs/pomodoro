@@ -1,0 +1,113 @@
+<script client>
+import { dispatchAction, readInitialSnapshot, subscribeSnapshot } from '../client-sync'
+import { phaseAccent, primaryActionLabel } from '../timer-engine'
+
+const snap = state(readInitialSnapshot())
+const timer = derived(() => snap().timer)
+const accent = derived(() => phaseAccent(timer().phase))
+const toggleLabel = derived(() => primaryActionLabel(timer().status))
+const maxMinutesLabel = derived(() => `${Math.round(timer().durationSeconds / 60)}m`)
+const todayText = derived(() => {
+  const n = timer().todaySessions
+  return n === 1 ? '1 session today' : `${n} sessions today`
+})
+
+onMount(() => {
+  onDestroy(subscribeSnapshot(next => snap.set(next)))
+})
+</script>
+
+<View
+  class="flex-1 flex-col gap-3 items-center justify-between px-4 py-3.5"
+  testID="pomodoro-popover"
+>
+  <PresetPills
+    :timer="timer()"
+    @select="dispatchAction({ type: 'selectPhase', phase: $event })"
+  />
+
+  <View class="flex-col gap-2 items-center w-full">
+    <TimerRing :timer="timer()" />
+
+    <View class="flex-row gap-2 items-center px-1 w-full">
+      <Text
+        class="shrink-0 tabular-nums text-[11px]"
+        style="color: secondaryLabel"
+        :text="'1m'"
+      />
+      <View class="flex-1 min-w-0">
+        <Slider
+          class="w-full"
+          :minimumValue="60"
+          :maximumValue="Math.max(60, timer().durationSeconds)"
+          :step="60"
+          :value="timer().remainingSeconds"
+          :minimumTrackTintColor="accent()"
+          @change="dispatchAction({ type: 'scrub', seconds: $event.nativeEvent.value })"
+          testID="timer-slider"
+          accessibilityLabel="Adjust remaining time"
+        />
+      </View>
+      <Text
+        class="shrink-0 tabular-nums text-[11px]"
+        style="color: secondaryLabel"
+        :text="maxMinutesLabel()"
+        testID="timer-max-minutes"
+      />
+    </View>
+
+    <View class="flex-row gap-2 items-center justify-center pt-0.5">
+      <Button
+        type="button"
+        :title="toggleLabel()"
+        variant="primary"
+        style="color: white"
+        @click="dispatchAction({ type: 'toggle' })"
+        testID="timer-toggle"
+        accessibilityLabel="Start or pause timer"
+      />
+      <Button
+        type="button"
+        title="Reset"
+        symbol="arrow.counterclockwise"
+        style="color: label"
+        @click="dispatchAction({ type: 'reset' })"
+        testID="timer-reset"
+        accessibilityLabel="Reset timer"
+      />
+      <Button
+        type="button"
+        title="Skip"
+        symbol="forward.end"
+        iconOnly
+        style="color: label"
+        @click="dispatchAction({ type: 'skip' })"
+        testID="timer-skip"
+        accessibilityLabel="Skip to next phase"
+      />
+    </View>
+
+    <Text
+      class="tabular-nums text-[11px]"
+      style="color: secondaryLabel"
+      :text="todayText()"
+      testID="today-sessions"
+    />
+  </View>
+
+  <SoundscapeRow
+    :sound="timer().settings.ambientSound"
+    :volume="timer().settings.ambientVolume"
+    @soundChange="dispatchAction({ type: 'setAmbientSound', sound: $event })"
+    @volumeChange="dispatchAction({ type: 'setAmbientVolume', volume: $event })"
+  />
+
+  <PopoverFooter
+    :detachedOpen="snap().detachedOpen"
+    @detach="dispatchAction({ type: 'openWindow', target: 'timer' })"
+    @settings="dispatchAction({ type: 'openWindow', target: 'settings' })"
+    @about="dispatchAction({ type: 'openWindow', target: 'about' })"
+    @help="dispatchAction({ type: 'openWindow', target: 'help' })"
+    @quit="dispatchAction({ type: 'quit' })"
+  />
+</View>

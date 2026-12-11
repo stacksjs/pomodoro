@@ -1,149 +1,73 @@
 <p align="center"><img src=".github/art/cover.jpg" alt="Social Card of this repo"></p>
 
-[![npm version](https://img.shields.io/npm/v/@stacksjs/pomodoro?style=flat-square)](https://npmjs.com/package/@stacksjs/pomodoro)
 [![GitHub Actions](https://img.shields.io/github/actions/workflow/status/stacksjs/pomodoro/ci.yml?style=flat-square&branch=main)](https://github.com/stacksjs/pomodoro/actions?query=workflow%3Aci)
 [![Commitizen friendly](https://img.shields.io/badge/commitizen-friendly-brightgreen.svg)](http://commitizen.github.io/cz-cli/)
-<!-- [![npm downloads][npm-downloads-src]][npm-downloads-href] -->
-<!-- [![Codecov][codecov-src]][codecov-href] -->
 
 # Pomodoro.app
 
-A minimal, functional, yet simple Pomodoro menubar app to help you stay focused. Built exclusively for macOS.
+A minimal, native macOS menu bar Pomodoro timer built with [STX](https://github.com/stacksjs/stx) and [Craft](https://github.com/craft-native/craft) — compiling declarative `.stx` screens and components directly into native AppKit & Swift controls with zero WebView.
 
 ## Features
 
-- 🍎 **macOS Native** - Built with SwiftUI for a seamless Mac experience
-- 🔔 **Menu Bar App** - Always accessible from your menu bar
-- ⏱️ **Customizable Timers** - Set your own work and break durations
-- 🪟 **Detachable Timer Window** - Pop out the timer when you need it visible
-- 🔊 **Audio Notifications** - Get alerted when your timer completes
-- ⚙️ **Configurable Settings** - Customize to fit your workflow
+- **100% Native macOS UI** — `.stx` components compile to real AppKit/Swift controls (`NSStatusItem`, `NSPanel` popover vibrancy, `NSSlider`, `NSSwitch`, `NSSegmentedControl`, `NSPopUpButton`, CoreGraphics SVG ring) driven by `zig-js`, with zero WebKit/Electron overhead
+- **Menu Bar Countdown** — Always-visible monospaced countdown (`25:00`) in your menu bar; left-click opens the popover, right-click opens quick controls
+- **Detachable Floating Timer** — Pop out an always-on-top compact ring timer synchronized in real time with the menu bar
+- **Focus Soundscapes & Chimes** — Built-in native `AVFoundation` ambient soundscapes (Rain, Forest, Fireplace, River, Ocean Waves, Waterfall) with volume control and completion chimes
+- **Global Shortcut** — Press `⌘⇧P` from any app to start or pause your timer
+- **Native Settings & Launch at Login** — Customize Focus, Short Break, and Long Break durations, auto-start transitions, desktop notifications, and real `SMAppService` Launch at Login
 
-## Getting Started
+## Prerequisites
 
-### Prerequisites
-
-- macOS 11.0 (Big Sur) or later
-- Xcode 13.0 or later
-- [Bun](https://bun.sh/) for running build scripts (optional)
-
-### Development Setup
-
-1. **Clone the repository**
-
-```bash
-git clone https://github.com/stacksjs/pomodoro.git
-cd pomodoro
-```
-
-2. **Open the project in Xcode**
-
-```bash
-open src/Timer.xcodeproj
-```
-
-3. **Build and run the app**
-
-- Select the "Timer" scheme in Xcode
-- Choose your Mac as the run destination
-- Click the Run button (▶️) or press Cmd+R
-
-### Building from Source
-
-If you prefer to build from the command line:
-
-```bash
-# Build the app
-bun run build
-
-# cd src && xcodebuild -project Timer.xcodeproj -scheme Timer -configuration Release
-
-# The built app will be in src/build/Release/Timer.app
-```
-
-### Installing the App
-
-After building, you can install the app by:
-
-1. Locating the built `Timer.app` in `src/build/Release/`
-2. Dragging it to your Applications folder
-
-## Usage
-
-1. **Launch the app** - The timer will appear in your menu bar
-2. **Click the menu bar icon** - Opens the timer interface
-3. **Set your timer** - Use the slider or preset buttons (25, 5, or 10 minutes)
-4. **Start the timer** - Click "Start" to begin your focus session
-5. **Detach the timer** - Click "Detach Timer" to open a floating window
-6. **Configure settings** - Click "Settings" to customize timer presets
+- macOS 13.0 (Ventura) or later
+- Xcode Command Line Tools (`swiftc`, `codesign`, `iconutil`)
+- [Bun](https://bun.sh/) 1.3+
 
 ## Development
 
-This project uses:
+```bash
+# Install dependencies
+bun install
 
-- SwiftUI for the user interface
-- Combine for reactive programming
-- AVFoundation for audio playback
-- AppKit for macOS-specific functionality
+# Build and launch Pomodoro.app
+bun run dev
 
-### Project Structure
+# Build Pomodoro.app into dist/Pomodoro.app
+bun run build
 
-- `TimerApp.swift` - Main app entry point
-- `AppDelegate.swift` - Handles menu bar integration
-- `ContentView.swift` - Main timer interface
-- `TimerViewModel.swift` - Core timer logic
-- `TimerState.swift` - Timer state management
-- `settingsView.swift` - Settings interface
-- `timerView.swift` - Detachable timer window
+# Build distributable DMG into dist/Pomodoro.dmg
+bun run package
+```
 
 ## Testing
 
 ```bash
+# Run unit tests
 bun test
+
+# Run full native macOS AppKit end-to-end test
+bun run test:native
+
+# Lint, typecheck, and unit tests
+bun run check
 ```
 
-## Changelog
+## Project Structure
 
-Please see our [releases](https://github.com/stacksjs/pomodoro/releases) page for more information on what has changed recently.
-
-## Contributing
-
-Please see [CONTRIBUTING](.github/CONTRIBUTING.md) for details.
+- `src/app.ts` — Background `__app` runtime owning the timer loop, menu bar status item, native audio (`AVFoundation`), notifications, global shortcut, and Launch at Login
+- `src/timer-engine.ts` — Pure Pomodoro state machine, settings validation, formatting, and tray menu builder
+- `src/protocol.ts` & `src/client-sync.ts` — Cross-window synchronization between `__app` and native screens
+- `src/components/` — Reusable `.stx` native components (`TimerRing.stx`, `PresetPills.stx`, `SoundscapeRow.stx`, `PopoverFooter.stx`)
+- `src/screens/` — Native macOS screens (`Popover.stx`, `TimerWindow.stx`, `Settings.stx`, `About.stx`, `Help.stx`)
+- `resources/` — Bundled sounds (`alarm.mp3` + 6 ambient soundscapes), app icons, and help artwork
+- `build.ts` — Compiles STX screens + Craft's native macOS Swift/AppKit host into `dist/Pomodoro.app`
 
 ## Community
 
-For help, discussion about best practices, or any other conversation that would benefit from being searchable:
-
-[Discussions on GitHub](https://github.com/stacksjs/pomodoro/discussions)
-
-For casual chit-chat with others using this package:
-
-[Join the Stacks Discord Server](https://stacksjs.com/discord)
-
-## Postcardware
-
-“Software that is free, but hopes for a postcard.” We love receiving postcards from around the world showing where `Pomodoro.app` is being used! We showcase them on our website too.
-
-Our address: Stacks.js, 12665 Village Ln #2306, Playa Vista, CA 90094, United States 🌎
-
-## Credits
-
-- [@YYUUGGOO](https://github.com/YYUUGGOO) - for the original [Cloud](https://github.com/YYUUGGOO/Cloud) implementation
-
-## Sponsors
-
-We would like to extend our thanks to the following sponsors for funding Stacks development. If you are interested in becoming a sponsor, please reach out to us.
-
-- [JetBrains](https://www.jetbrains.com/)
-- [The Solana Foundation](https://solana.com/)
+- [Discussions on GitHub](https://github.com/stacksjs/pomodoro/discussions)
+- [Stacks Discord Server](https://stacksjs.com/discord)
 
 ## License
 
 The MIT License (MIT). Please see [LICENSE](LICENSE.md) for more information.
 
 Made with 💙
-
-<!-- Badges -->
-
-<!-- [codecov-src]: https://img.shields.io/codecov/c/gh/stacksjs/ts-starter/main?style=flat-square
-[codecov-href]: https://codecov.io/gh/stacksjs/ts-starter -->

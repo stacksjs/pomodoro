@@ -1,0 +1,34 @@
+<script client>
+import { phaseAccent } from '../timer-engine'
+
+const timer = useReactiveProp('timer', {
+  phase: 'pomodoro',
+  settings: { standardTimer: 25, shortBreak: 5, longBreak: 15 },
+})
+const emit = defineEmits(['select'])
+
+const items = derived(() => {
+  const settings = timer().settings || { standardTimer: 25, shortBreak: 5, longBreak: 15 }
+  return [
+    { value: 'pomodoro', label: `Focus ${settings.standardTimer}m` },
+    { value: 'shortBreak', label: `Short ${settings.shortBreak}m` },
+    { value: 'longBreak', label: `Long ${settings.longBreak}m` },
+  ]
+})
+const accent = derived(() => phaseAccent(timer().phase))
+</script>
+
+<View
+  class="items-center w-full"
+  testID="preset-bar"
+>
+  <NativeSegmentedControl
+    class="w-full"
+    :items="items()"
+    :value="timer().phase"
+    :tintColor="accent()"
+    @change="emit('select', $event.nativeEvent.value)"
+    testID="phase-segments"
+    accessibilityLabel="Timer preset"
+  />
+</View>

@@ -1,0 +1,60 @@
+<script client>
+import { readInitialSnapshot, subscribeSnapshot } from '../client-sync'
+
+const snap = state(readInitialSnapshot())
+const versionLabel = derived(() => `Version ${snap().version || '1.0.0'}`)
+
+onMount(() => {
+  onDestroy(subscribeSnapshot(next => snap.set(next)))
+})
+</script>
+
+<View
+  class="flex-1 flex-col gap-3 items-center justify-center p-6"
+  style="background-color: windowBackground"
+  testID="about-window"
+>
+  <Image
+    source="bundle://AppIcon"
+    class="h-[96px] w-[96px]"
+    accessibilityLabel="Pomodoro app icon"
+    testID="about-icon"
+  />
+  <View class="flex-col gap-1 items-center">
+    <Text
+      class="font-bold text-[20px]"
+      :text="'Pomodoro Timer'"
+      testID="about-title"
+    />
+    <Text
+      class="tabular-nums text-[12px]"
+      style="color: secondaryLabel"
+      :text="versionLabel()"
+      testID="about-version"
+    />
+  </View>
+  <View class="flex-col gap-0.5 items-center px-4">
+    <Text
+      class="italic text-[12px] text-center"
+      style="color: secondaryLabel"
+      :text="'A minimal, functional, yet simple Pomodoro timer'"
+    />
+    <Text
+      class="italic text-[12px] text-center"
+      style="color: secondaryLabel"
+      :text="'to help you stay focused.'"
+    />
+  </View>
+  <View class="flex-col gap-1 items-center pt-2">
+    <Text
+      class="text-[11px]"
+      style="color: secondaryLabel"
+      :text="'Built natively for macOS with STX & Craft'"
+    />
+    <Text
+      class="text-[11px]"
+      style="color: secondaryLabel"
+      :text="'Copyright © Stacks.js · Thanks to Cloud & Chris Breuer'"
+    />
+  </View>
+</View>

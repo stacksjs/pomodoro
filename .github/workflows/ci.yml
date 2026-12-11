@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   lint:
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
 
     steps:
       - uses: actions/checkout@v6
@@ -33,9 +33,6 @@ jobs:
 
       - name: Install Dependencies
         run: bun install
-
-      - name: Install SwiftLint
-        run: brew install swiftlint
 
       - name: Lint
         run: bun run lint

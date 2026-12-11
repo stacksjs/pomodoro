@@ -2,8 +2,8 @@
   "name": "pomodoro.app",
   "private": true,
   "type": "module",
-  "version": "0.0.0",
-  "description": "A minimal, functional, yet simple Pomodoro app—to help you be productive.",
+  "version": "1.0.0",
+  "description": "A minimal, native macOS menu bar Pomodoro app built with STX and Craft.",
   "author": "Chris Breuer <chris@stacksjs.org>",
   "license": "MIT",
   "homepage": "https://github.com/stacksjs/pomodoro#readme",
@@ -22,22 +22,30 @@
     "focussed",
     "work",
     "app",
-    "mac"
+    "mac",
+    "stx",
+    "craft"
   ],
   "scripts": {
-    "build": "xcodebuild -project src/Pomodoro.xcodeproj -scheme Pomodoro -configuration Release CONFIGURATION_BUILD_DIR=$(pwd)/dist",
-    "package": "rm -rf ./dist/Pomodoro.dmg && create-dmg --volname \"Pomodoro\" --window-pos 200 120 --window-size 800 500 --background ./src/assets/dmg-bg.jpg --icon-size 128 --app-drop-link 600 250 --icon \"Pomodoro.app\" 200 250 ./dist/Pomodoro.dmg ./dist/Pomodoro.app",
-    "lint": "swiftlint ./src/**",
-    "lint:fix": "swiftlint ./src/** --fix ",
+    "dev": "bun --bun run dev.ts",
+    "build": "bun --bun run build.ts",
+    "package": "bun --bun run build.ts --dmg",
+    "lint": "bunx --bun pickier .",
+    "lint:fix": "bunx --bun pickier . --fix",
     "fresh": "bunx rimraf node_modules/ bun.lock && bun i",
     "changelog": "bunx @stacksjs/logsmith --output CHANGELOG.md",
-    "prepublishOnly": "bun --bun run build",
-    "release": "bun run changelog && bunx bumpp package.json --all",
+    "release": "bun run changelog && bunx @stacksjs/bumpx prompt",
     "test": "bun test",
+    "test:native": "bun --bun run scripts/native-e2e.ts",
+    "check": "bun run lint && bun run typecheck && bun test",
     "dev:docs": "bun --bun @stacksjs/bunpress dev docs",
     "build:docs": "bun --bun @stacksjs/bunpress build docs",
     "preview:docs": "bun --bun @stacksjs/bunpress preview docs",
-    "typecheck": "bun --bun tsc --noEmit"
+    "typecheck": "bunx --bun tsc --noEmit"
+  },
+  "dependencies": {
+    "@stacksjs/stx": "^0.2.1029",
+    "craft-native": "^0.0.591"
   },
   "devDependencies": {
     "better-dx": "^0.2.47"

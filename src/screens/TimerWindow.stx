@@ -1,0 +1,55 @@
+<script client>
+import { dispatchAction, readInitialSnapshot, subscribeSnapshot } from '../client-sync'
+import { primaryActionLabel } from '../timer-engine'
+
+const snap = state(readInitialSnapshot())
+const timer = derived(() => snap().timer)
+const toggleLabel = derived(() => primaryActionLabel(timer().status))
+
+onMount(() => {
+  onDestroy(subscribeSnapshot(next => snap.set(next)))
+})
+</script>
+
+<View
+  class="flex-1 flex-col gap-3.5 items-center justify-center p-4"
+  style="background-color: windowBackground"
+  testID="detached-timer-window"
+>
+  <TimerRing
+    :timer="timer()"
+    :compact="true"
+  />
+
+  <View class="flex-row gap-2 items-center justify-center">
+    <Button
+      type="button"
+      :title="toggleLabel()"
+      variant="primary"
+      style="color: white"
+      @click="dispatchAction({ type: 'toggle' })"
+      testID="floating-toggle"
+      accessibilityLabel="Start or pause timer"
+    />
+    <Button
+      type="button"
+      title="Reset"
+      symbol="arrow.counterclockwise"
+      iconOnly
+      style="color: label"
+      @click="dispatchAction({ type: 'reset' })"
+      testID="floating-reset"
+      accessibilityLabel="Reset timer"
+    />
+    <Button
+      type="button"
+      title="Skip"
+      symbol="forward.end"
+      iconOnly
+      style="color: label"
+      @click="dispatchAction({ type: 'skip' })"
+      testID="floating-skip"
+      accessibilityLabel="Skip phase"
+    />
+  </View>
+</View>

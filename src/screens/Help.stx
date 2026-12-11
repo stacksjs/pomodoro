@@ -1,0 +1,83 @@
+<View
+  class="flex-1 flex-col gap-4 p-5"
+  style="background-color: windowBackground"
+  testID="help-window"
+>
+  <View class="flex-row items-center justify-between">
+    <View class="flex-col gap-0.5">
+      <Text
+        class="font-semibold text-[18px]"
+        :text="'Pomodoro Quick Guide'"
+        testID="help-title"
+      />
+      <Text
+        class="text-[12px]"
+        style="color: secondaryLabel"
+        :text="'Everything lives right in your macOS menu bar.'"
+      />
+    </View>
+  </View>
+
+  <View
+    class="overflow-hidden flex-1 items-center justify-center p-2 border rounded-[10px]"
+    style="background-color: controlBackground; border-color: separator"
+  >
+    <Image
+      source="bundle://images/help.jpeg"
+      class="flex-1 h-full w-full"
+      objectFit="contain"
+      accessibilityLabel="Pomodoro menu bar guide"
+      testID="help-image"
+    />
+  </View>
+
+  <View
+    class="flex-col gap-1.5 p-3 border rounded-[10px]"
+    style="background-color: controlBackground; border-color: separator"
+  >
+    <View class="flex-row items-center justify-between">
+      <Text
+        class="font-medium text-[12px]"
+        :text="'Left-click menu bar icon'"
+      />
+      <Text
+        class="text-[12px]"
+        style="color: secondaryLabel"
+        :text="'Open or close the timer popover'"
+      />
+    </View>
+    <View class="flex-row items-center justify-between">
+      <Text
+        class="font-medium text-[12px]"
+        :text="'Right-click menu bar icon'"
+      />
+      <Text
+        class="text-[12px]"
+        style="color: secondaryLabel"
+        :text="'Quick Start, Pause, Reset, Presets, Settings'"
+      />
+    </View>
+    <View class="flex-row items-center justify-between">
+      <Text
+        class="font-medium text-[12px]"
+        :text="'Global shortcut (⌘⇧P)'"
+      />
+      <Text
+        class="text-[12px]"
+        style="color: secondaryLabel"
+        :text="'Start or pause from any app'"
+      />
+    </View>
+    <View class="flex-row items-center justify-between">
+      <Text
+        class="font-medium text-[12px]"
+        :text="'Detach Timer'"
+      />
+      <Text
+        class="text-[12px]"
+        style="color: secondaryLabel"
+        :text="'Keep a floating timer ring above your work'"
+      />
+    </View>
+  </View>
+</View>

@@ -1,0 +1,78 @@
+<script client>
+import { formatTime, phaseAccent, phaseLabel, progressRatio, ringDashArray } from '../timer-engine'
+
+const timer = useReactiveProp('timer', {
+  phase: 'pomodoro',
+  status: 'stopped',
+  durationSeconds: 1500,
+  remainingSeconds: 1500,
+  completedPomodoros: 0,
+  todaySessions: 0,
+  settings: { cyclesBeforeLongBreak: 4 },
+})
+const compact = useReactiveProp('compact', false)
+
+const RADIUS = 65
+const CIRCUMFERENCE = 2 * Math.PI * RADIUS
+
+const accent = derived(() => phaseAccent(timer().phase))
+const label = derived(() => phaseLabel(timer().phase))
+const clock = derived(() => formatTime(timer().remainingSeconds))
+const dash = derived(() => ringDashArray(timer(), CIRCUMFERENCE))
+const hasProgress = derived(() => progressRatio(timer()) > 0.002)
+const cycleLabel = derived(() => {
+  const cycles = timer().settings?.cyclesBeforeLongBreak || 4
+  const done = timer().completedPomodoros || 0
+  return `Session ${Math.min(done + 1, cycles)} of ${cycles}`
+})
+</script>
+
+<View
+  class="relative items-center justify-center"
+  :class="compact() ? 'h-[150px] w-[150px]' : 'h-[168px] w-[168px]'"
+  testID="timer-ring"
+>
+  <svg
+    viewBox="0 0 150 150"
+    :class="compact() ? 'h-[150px] w-[150px]' : 'h-[168px] w-[168px]'"
+  >
+    <circle
+      cx="75"
+      cy="75"
+      r="65"
+      fill="none"
+      stroke="separator"
+      stroke-width="8"
+    />
+    <path
+      :if="hasProgress()"
+      d="M 75 10 A 65 65 0 1 1 74.99 10"
+      fill="none"
+      :stroke="accent()"
+      stroke-width="8"
+      stroke-linecap="round"
+      :stroke-dasharray="dash()"
+    />
+  </svg>
+  <View class="absolute inset-0 gap-0.5 items-center justify-center pointer-events-none">
+    <Text
+      class="font-semibold text-[11px] tracking-wide uppercase"
+      :style="`color: ${accent()}`"
+      :text="label()"
+      testID="timer-phase-label"
+    />
+    <Text
+      class="font-mono font-semibold tabular-nums"
+      :class="compact() ? 'text-[30px]' : 'text-[34px]'"
+      :text="clock()"
+      testID="timer-display"
+    />
+    <Text
+      :if="!compact()"
+      class="text-[11px]"
+      style="color: secondaryLabel"
+      :text="cycleLabel()"
+      testID="timer-subtitle"
+    />
+  </View>
+</View>

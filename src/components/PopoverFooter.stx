@@ -1,0 +1,59 @@
+<script client>
+const detachedOpen = useReactiveProp('detachedOpen', false)
+const emit = defineEmits(['detach', 'settings', 'about', 'help', 'quit'])
+</script>
+
+<View
+  class="flex-row items-center justify-between pt-2 w-full border-t"
+  style="border-color: separator"
+  testID="popover-footer"
+>
+  <Button
+    type="button"
+    title="Quit"
+    symbol="power"
+    variant="ghost"
+    class="text-[12px]"
+    style="color: secondaryLabel"
+    @click="emit('quit')"
+    testID="footer-quit"
+    accessibilityLabel="Quit Pomodoro"
+  />
+  <View class="flex-row gap-1 items-center">
+    <Button
+      type="button"
+      :title="detachedOpen() ? 'Floating' : 'Detach'"
+      symbol="macwindow.on.rectangle"
+      variant="ghost"
+      class="text-[12px]"
+      style="color: secondaryLabel"
+      @click="emit('detach')"
+      testID="footer-detach"
+      accessibilityLabel="Detach floating timer window"
+    />
+    <Button
+      type="button"
+      title="Settings"
+      symbol="gearshape"
+      iconOnly
+      variant="ghost"
+      class="text-[13px]"
+      style="color: secondaryLabel"
+      @click="emit('settings')"
+      testID="footer-settings"
+      accessibilityLabel="Open Settings"
+    />
+    <Button
+      type="button"
+      title="Help"
+      symbol="questionmark.circle"
+      iconOnly
+      variant="ghost"
+      class="text-[13px]"
+      style="color: secondaryLabel"
+      @click="emit('help')"
+      testID="footer-help"
+      accessibilityLabel="Open Help"
+    />
+  </View>
+</View>

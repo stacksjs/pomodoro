@@ -1,0 +1,262 @@
+<script client>
+import { dispatchAction, readInitialSnapshot, subscribeSnapshot } from '../client-sync'
+import { clampInt } from '../timer-engine'
+
+const snap = state(readInitialSnapshot())
+const settings = derived(() => snap().timer.settings)
+const launchAtLogin = derived(() => snap().launchAtLogin)
+
+const focusInput = state(String(snap().timer.settings.standardTimer))
+const shortInput = state(String(snap().timer.settings.shortBreak))
+const longInput = state(String(snap().timer.settings.longBreak))
+
+function syncInputsFromSettings(next) {
+  focusInput.set(String(next.standardTimer))
+  shortInput.set(String(next.shortBreak))
+  longInput.set(String(next.longBreak))
+}
+
+function commitDuration(field, raw, min, max, fallback) {
+  const parsed = clampInt(raw, fallback, min, max)
+  dispatchAction({ type: 'updateSettings', patch: { [field]: parsed } })
+}
+
+function closeWindow() {
+  globalThis.craft?.desktop?.closeWindow?.().catch(() => {})
+}
+
+const cycleOptions = [
+  { value: '2', label: 'Every 2 sessions' },
+  { value: '3', label: 'Every 3 sessions' },
+  { value: '4', label: 'Every 4 sessions' },
+  { value: '5', label: 'Every 5 sessions' },
+  { value: '6', label: 'Every 6 sessions' },
+]
+
+onMount(() => {
+  onDestroy(subscribeSnapshot((next) => {
+    const prev = snap().timer.settings
+    snap.set(next)
+    if (
+      prev.standardTimer !== next.timer.settings.standardTimer
+      || prev.shortBreak !== next.timer.settings.shortBreak
+      || prev.longBreak !== next.timer.settings.longBreak
+    ) {
+      syncInputsFromSettings(next.timer.settings)
+    }
+  }))
+})
+</script>
+
+<View
+  class="flex-1 flex-col gap-4 justify-between p-5"
+  style="background-color: windowBackground"
+  testID="settings-window"
+>
+  <View class="flex-col gap-4">
+    <View class="flex-col gap-1.5">
+      <Text
+        class="font-semibold text-[12px] tracking-wide uppercase"
+        style="color: secondaryLabel"
+        :text="'Timer Durations (Minutes)'"
+      />
+      <View
+        class="flex-row gap-3 p-3 border rounded-[10px]"
+        style="background-color: controlBackground; border-color: separator"
+      >
+        <View class="flex-1 flex-col gap-1">
+          <Text
+            class="font-medium text-[12px]"
+            style="color: #ef4444"
+            :text="'Focus'"
+          />
+          <TextInput
+            class="w-full"
+            :value="focusInput()"
+            @change="focusInput.set($event.nativeEvent.text)"
+            @blur="commitDuration('standardTimer', focusInput(), 1, 120, settings().standardTimer)"
+            @submitEditing="commitDuration('standardTimer', focusInput(), 1, 120, settings().standardTimer)"
+            testID="input-focus-minutes"
+            accessibilityLabel="Focus duration in minutes"
+          />
+        </View>
+        <View class="flex-1 flex-col gap-1">
+          <Text
+            class="font-medium text-[12px]"
+            style="color: #10b981"
+            :text="'Short Break'"
+          />
+          <TextInput
+            class="w-full"
+            :value="shortInput()"
+            @change="shortInput.set($event.nativeEvent.text)"
+            @blur="commitDuration('shortBreak', shortInput(), 1, 60, settings().shortBreak)"
+            @submitEditing="commitDuration('shortBreak', shortInput(), 1, 60, settings().shortBreak)"
+            testID="input-short-minutes"
+            accessibilityLabel="Short break duration in minutes"
+          />
+        </View>
+        <View class="flex-1 flex-col gap-1">
+          <Text
+            class="font-medium text-[12px]"
+            style="color: #3b82f6"
+            :text="'Long Break'"
+          />
+          <TextInput
+            class="w-full"
+            :value="longInput()"
+            @change="longInput.set($event.nativeEvent.text)"
+            @blur="commitDuration('longBreak', longInput(), 1, 60, settings().longBreak)"
+            @submitEditing="commitDuration('longBreak', longInput(), 1, 60, settings().longBreak)"
+            testID="input-long-minutes"
+            accessibilityLabel="Long break duration in minutes"
+          />
+        </View>
+      </View>
+    </View>
+
+    <View class="flex-col gap-1.5">
+      <Text
+        class="font-semibold text-[12px] tracking-wide uppercase"
+        style="color: secondaryLabel"
+        :text="'Behavior'"
+      />
+      <View
+        class="flex-col border rounded-[10px]"
+        style="background-color: controlBackground; border-color: separator"
+      >
+        <View
+          class="flex-row items-center justify-between px-3 py-2 border-b"
+          style="border-color: separator"
+        >
+          <Text
+            class="text-[13px]"
+            :text="'Launch at login'"
+          />
+          <Switch
+            :value="launchAtLogin().enabled"
+            :disabled="!launchAtLogin().supported"
+            @change="dispatchAction({ type: 'setLaunchAtLogin', enabled: $event.nativeEvent.value })"
+            testID="switch-launch-at-login"
+            accessibilityLabel="Launch Pomodoro at login"
+          />
+        </View>
+        <View
+          class="flex-row items-center justify-between px-3 py-2 border-b"
+          style="border-color: separator"
+        >
+          <Text
+            class="text-[13px]"
+            :text="'Long break interval'"
+          />
+          <Picker
+            class="w-[160px]"
+            :value="String(settings().cyclesBeforeLongBreak)"
+            :options="cycleOptions"
+            @change="dispatchAction({ type: 'updateSettings', patch: { cyclesBeforeLongBreak: Number($event.nativeEvent.value) } })"
+            testID="picker-long-break-interval"
+            accessibilityLabel="Focus sessions before long break"
+          />
+        </View>
+        <View
+          class="flex-row items-center justify-between px-3 py-2 border-b"
+          style="border-color: separator"
+        >
+          <Text
+            class="text-[13px]"
+            :text="'Auto-start breaks'"
+          />
+          <Switch
+            :value="settings().autoStartBreaks"
+            @change="dispatchAction({ type: 'updateSettings', patch: { autoStartBreaks: $event.nativeEvent.value } })"
+            testID="switch-auto-breaks"
+            accessibilityLabel="Automatically start breaks"
+          />
+        </View>
+        <View class="flex-row items-center justify-between px-3 py-2">
+          <Text
+            class="text-[13px]"
+            :text="'Auto-start focus sessions'"
+          />
+          <Switch
+            :value="settings().autoStartPomodoros"
+            @change="dispatchAction({ type: 'updateSettings', patch: { autoStartPomodoros: $event.nativeEvent.value } })"
+            testID="switch-auto-focus"
+            accessibilityLabel="Automatically start next focus session"
+          />
+        </View>
+      </View>
+    </View>
+
+    <View class="flex-col gap-1.5">
+      <Text
+        class="font-semibold text-[12px] tracking-wide uppercase"
+        style="color: secondaryLabel"
+        :text="'Sound & Alerts'"
+      />
+      <View
+        class="flex-col border rounded-[10px]"
+        style="background-color: controlBackground; border-color: separator"
+      >
+        <View
+          class="flex-row items-center justify-between px-3 py-2 border-b"
+          style="border-color: separator"
+        >
+          <View class="flex-row gap-2 items-center">
+            <Text
+              class="text-[13px]"
+              :text="'Completion chime'"
+            />
+            <Button
+              type="button"
+              title="Test"
+              variant="ghost"
+              class="text-[12px]"
+              @click="dispatchAction({ type: 'testAlarm' })"
+              testID="button-test-alarm"
+            />
+          </View>
+          <Switch
+            :value="settings().playAlarmSound"
+            @change="dispatchAction({ type: 'updateSettings', patch: { playAlarmSound: $event.nativeEvent.value } })"
+            testID="switch-alarm-sound"
+            accessibilityLabel="Play completion chime"
+          />
+        </View>
+        <View class="flex-row items-center justify-between px-3 py-2">
+          <Text
+            class="text-[13px]"
+            :text="'Desktop notifications'"
+          />
+          <Switch
+            :value="settings().showNotifications"
+            @change="dispatchAction({ type: 'updateSettings', patch: { showNotifications: $event.nativeEvent.value } })"
+            testID="switch-notifications"
+            accessibilityLabel="Show desktop notifications"
+          />
+        </View>
+      </View>
+    </View>
+  </View>
+
+  <View
+    class="flex-row items-center justify-between pt-2 border-t"
+    style="border-color: separator"
+  >
+    <Button
+      type="button"
+      title="Reset Defaults"
+      style="color: label"
+      @click="dispatchAction({ type: 'resetDefaults' })"
+      testID="button-reset-defaults"
+    />
+    <Button
+      type="button"
+      title="Done"
+      variant="primary"
+      class="text-white"
+      @click="closeWindow()"
+      testID="button-settings-done"
+    />
+  </View>
+</View>

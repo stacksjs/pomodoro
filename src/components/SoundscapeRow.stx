@@ -1,0 +1,67 @@
+<script client>
+import { AMBIENT_SOUNDS } from '../timer-engine'
+
+const sound = useReactiveProp('sound', 'none')
+const volume = useReactiveProp('volume', 0.45)
+const emit = defineEmits(['soundChange', 'volumeChange'])
+
+const soundOptions = AMBIENT_SOUNDS.map(item => ({ value: item.id, label: item.label }))
+const activeSymbol = derived(() => AMBIENT_SOUNDS.find(item => item.id === sound())?.symbol || 'speaker.slash')
+const isEnabled = derived(() => sound() !== 'none')
+const volumeLabel = derived(() => `${Math.round(volume() * 100)}%`)
+</script>
+
+<View
+  class="flex-col gap-2 px-3 py-2.5 w-full border rounded-[10px]"
+  style="background-color: controlBackground; border-color: separator"
+  testID="soundscape-panel"
+>
+  <View class="flex-row gap-2 items-center justify-between">
+    <View class="flex-row gap-1.5 items-center">
+      <Icon
+        :symbol="activeSymbol()"
+        class="h-[14px] w-[14px]"
+        style="color: secondaryLabel"
+      />
+      <Text
+        class="font-medium text-[12px]"
+        :text="'Focus Sound'"
+      />
+    </View>
+    <Picker
+      class="w-[140px]"
+      :value="sound()"
+      :options="soundOptions"
+      @change="emit('soundChange', $event.nativeEvent.value)"
+      testID="ambient-sound-picker"
+      accessibilityLabel="Ambient focus sound"
+    />
+  </View>
+  <View
+    :if="isEnabled()"
+    class="flex-row gap-2 items-center pt-0.5"
+  >
+    <Icon
+      symbol="speaker.wave.1"
+      class="shrink-0 h-[12px] w-[12px]"
+      style="color: secondaryLabel"
+    />
+    <View class="flex-1 min-w-0">
+      <Slider
+        class="w-full"
+        :minimumValue="0"
+        :maximumValue="1"
+        :step="0.05"
+        :value="volume()"
+        @change="emit('volumeChange', $event.nativeEvent.value)"
+        testID="ambient-volume-slider"
+        accessibilityLabel="Ambient sound volume"
+      />
+    </View>
+    <Text
+      class="shrink-0 w-[32px] tabular-nums text-[11px] text-right"
+      style="color: secondaryLabel"
+      :text="volumeLabel()"
+    />
+  </View>
+</View>
